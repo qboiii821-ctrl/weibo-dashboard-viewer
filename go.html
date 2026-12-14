@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light">
+<title>微博运营看板 · 理想汽车</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142e29;background:#edf2ef;font:16px/1.6 "PingFang SC","Microsoft YaHei",sans-serif}main{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px}.card{width:min(100%,520px);overflow:hidden;background:#fff;border:1px solid #d5e0dc;border-radius:22px;box-shadow:0 24px 80px #163c3110}.photo{height:184px;display:block;width:100%;object-fit:cover;object-position:68% 50%}.content{padding:32px 40px 30px}.tag{color:#00634e;font-size:14px;font-weight:600;letter-spacing:.04em;margin:0 0 6px}h1{font-size:clamp(28px,5vw,36px);line-height:1.28;margin:0 0 24px;letter-spacing:-.03em}.lock label{display:block;font-weight:600;font-size:14px}.lock input,.lock button{font:inherit;width:100%;border-radius:10px;min-height:48px}.lock input{margin:6px 0 15px;padding:8px 12px;border:1px solid #b7cac4}.lock button{background:#005c50;color:white;font-weight:600;border:0;cursor:pointer}.lock button:disabled{opacity:.7}.note{font-size:13px;color:#516c64;margin:16px 0 0}.status{color:#a13725;margin:6px 0 0}input:focus-visible,button:focus-visible{outline:3px solid #499987;outline-offset:3px}
+@media(max-width:540px){main{padding:16px}.photo{height:138px}.content{padding:24px}}
+@media(prefers-reduced-motion:no-preference){.card{animation:appear .32s ease-out}.lock button{transition:background .16s}.lock button:hover{background:#004238}@keyframes appear{from{transform:translateY(7px);opacity:.5}to{transform:none;opacity:1}}}
+.art{height:128px;background:#0e3631}.content{padding-top:27px}.track{overflow:hidden;height:5px;border-radius:4px;background:#e6eeea;margin:20px 0 6px}#fill{width:0;height:100%;background:#12866a;transition:width .23s ease}#progress{font-size:13px;font-variant-numeric:tabular-nums;color:#4a665e;margin:0}footer{display:flex;justify-content:space-between;align-items:center;font-size:13px}footer a,#retry{color:#00634e;font:inherit;background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}#retry{font-weight:bold;font-size:14px;padding:8px 0}.note{margin-top:9px}@media(max-width:540px){.art{height:96px}.content{padding:21px}}@media(prefers-reduced-motion:reduce){#fill{transition:none}}</style></head>
+<body><main><section class="card">
+  <div class="art" aria-hidden="true"><svg viewBox="0 0 500 128" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><defs><linearGradient id="l"><stop stop-color="#0b302e"/><stop offset="1" stop-color="#146758"/></linearGradient><linearGradient id="s" x2="0.9" y2="1"><stop stop-color="#93ddc2"/><stop offset="1" stop-color="#e0f6da"/></linearGradient></defs>
+<path d="M0 0H500V128H0Z" fill="url(#l)"/>
+<g fill="none" stroke="#90d5bb" opacity=".17" stroke-width=".8"><path d="M0 20H500M0 48H500M0 76H500M0 104H500M45 0V128M100 0V128M155 0V128M210 0V128M265 0V128M320 0V128M375 0V128M430 0V128M485 0V128"/></g>
+<path fill="url(#s)" opacity=".23" d="M-5 128Q112 74 190 85T340 47T512 8V140H-5Z"/>
+<path fill="none" stroke="#effff4" opacity=".61" stroke-width="1.5" d="M-5 128Q112 74 190 85T340 47T512 8"/>
+<path fill="none" stroke="#ffc99f" stroke-width="2.5" d="M-5 150C175 38 187 154 340 66Q445 6 510 40"/>
+<circle cx="340" cy="66" r="13" fill="#ffdbad" opacity=".2"/><circle cx="340" cy="66" r="5" fill="#ffc99f" stroke="#fff" stroke-width="2"/>
+<rect x="34" y="24" rx="12" width="42" height="42" fill="#caf3e3"/><g stroke="#0f493d" stroke-linecap="round" fill="none" stroke-width="2.4"><path d="M44 50l8-8 6 3 8-10m-5 0h5v5M46 55v2m6-8v8m6-5v5m6-10v10"/></g></svg></div>
+  <div class="content"><p class="tag">理想汽车 · 公关部</p><h1>微博运营看板</h1>
+  <form class="lock"><label for="entry-code">查看口令</label><input id="entry-code" type="password" placeholder="输入查看口令" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+  <button>打开看板</button><p class="status" id="access-status" aria-live="polite"></p><p class="note">手机和电脑使用同一口令，可查看话题、媒体上榜率及项目复盘。</p></form><div class="track"><div id="fill"></div></div><footer><p id="progress" role="status">正在读取加密看板…</p><a id="direct" href="./?view=overview&amp;v=aae8a4f764db">标准入口</a></footer><button id="retry" hidden>继续加载</button></div>
+</section></main><script>(()=>{
+  'use strict';
+  const sha='aae8a4f764db81d0856ca1aff596ef236334640691bcf9fb5223b8ef8488b24e', total=1424883, piece=32768, count=Math.ceil(total/piece);
+  const el=id=>document.getElementById(id);
+  const url=el('direct').href;
+  const view=new URLSearchParams(location.search).get('view');
+  if(['overview','insights','projects','topics','charts','excel'].includes(view)){
+    const u=new URL(url);u.searchParams.set('view',view);el('direct').href=u.href;
+  }
+  const input=el('entry-code'),form=input.form,submit=form.querySelector('button'),progress=el('progress'),bar=el('fill'),again=el('retry'),status=el('access-status');
+  let queued=false,ready=false,storage,available=0,stopped=false;
+  const segments=new Array(count),cacheName='pr-packet-'+sha;
+  function request(req){
+    return new Promise((resolve,reject)=>{
+      req.onsuccess=()=>resolve(req.result);
+      req.onerror=()=>reject(req.error);
+    });
+  }
+  async function connect(){
+    const opening=indexedDB.open(cacheName,1);
+    opening.onupgradeneeded=()=>opening.result.createObjectStore('encrypted');
+    const db=await request(opening);
+    return {
+      read:i=>request(db.transaction('encrypted').objectStore('encrypted').get(i)),
+      write:(i,a)=>request(db.transaction('encrypted','readwrite').objectStore('encrypted').put(a,i)),
+      clear:()=>request(db.transaction('encrypted','readwrite').objectStore('encrypted').clear())
+    };
+  }
+  // Until integrity verification finishes the form only records the intent to open.
+  form.addEventListener('submit',e=>{
+    if(ready)return;
+    e.preventDefault();
+    queued=true;
+    submit.textContent='载入完成后自动打开';
+    if(!again.hidden)again.click();
+  });
+  input.addEventListener('input',()=>{if(!ready){queued=false;submit.textContent='打开看板';}});
+  function mark(){
+    const pct=Math.min(100,Math.floor(available*100/total));
+    bar.style.width=pct+'%';
+    progress.textContent=pct>=100?'正在校验版本…':'正在载入加密数据　'+pct+'%';
+  }
+  async function pieceAt(i){
+    if(segments[i])return;
+    const start=i*piece,end=Math.min(total,start+piece)-1;
+    let data;
+    if(storage)try{
+      const cached=await storage.read(i);
+      if(cached?.byteLength===end-start+1)data=cached;
+    }catch{}
+    if(!data){
+      for(let attempt=0;attempt<3;attempt++){
+        const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),[7500,15000,35000][attempt]);
+        try{
+          const r=await fetch(url,{headers:{Range:'bytes='+start+'-'+end},signal:controller.signal,credentials:'omit',cache:'no-store'});
+          if(r.status===200&&i===0){
+            const bytes=await r.arrayBuffer();
+            if(bytes.byteLength!==total)throw Error('version');
+            for(let k=0;k<count;k++)segments[k]=bytes.slice(k*piece,Math.min(total,(k+1)*piece));
+            available=total;mark();return;
+          }
+          if(r.status!==206||r.headers.get('Content-Range')!=='bytes '+start+'-'+end+'/'+total)throw Error('version');
+          const raw=await r.arrayBuffer();
+          if(raw.byteLength!==end-start+1)throw Error('incomplete');
+          data=raw;break;
+        }catch(e){if(attempt===2||e.message==='version')throw e;}
+        finally{clearTimeout(timer);}
+      }
+      if(storage)try{await storage.write(i,data);}catch{}
+    }
+    segments[i]=data;
+    available+=data.byteLength;
+    mark();
+  }
+  async function worker(next){
+    try{while(!stopped){const i=next();if(i===count)return;if(i>count)break;await pieceAt(i);}}
+    catch(e){stopped=true;throw e;}
+  }
+  async function run(){
+    stopped=false;again.hidden=true;status.textContent='';mark();
+    try{
+      if(!window.crypto?.subtle)throw Error('crypto');
+      try{storage=await Promise.race([connect(),new Promise(resolve=>setTimeout(resolve,1500))]);}catch{}
+      await pieceAt(0);
+      let cursor=1;
+      const outcomes=await Promise.allSettled(Array.from({length:4},()=>worker(()=>cursor++)));
+      const error=outcomes.find(x=>x.status==='rejected');
+      if(error)throw error.reason;
+      const file=new Uint8Array(total);
+      for(let i=0;i<count;i++)file.set(new Uint8Array(segments[i]),i*piece);
+      const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',file));
+      if(Array.from(digest,x=>x.toString(16).padStart(2,'0')).join('')!==sha){
+        if(storage)try{await storage.clear();}catch{}
+        segments.fill(null);available=0;
+        throw Error('version');
+      }
+      const scripts=Array.from(new TextDecoder().decode(file).matchAll(/<script>([\s\S]*?)<\/script>/g));
+      if(scripts.length!==2)throw Error('version');
+      ready=true;
+      progress.textContent='看板已就绪';
+      submit.textContent='打开看板';
+      for(const match of scripts){
+        const tag=document.createElement('script');
+        tag.textContent=match[1];document.body.appendChild(tag);
+      }
+      if(queued&&input.value&&!submit.disabled)submit.click();
+    }catch(e){
+      ready=false;
+      status.textContent=e.message==='crypto'?'请在系统浏览器中打开。':e.message==='version'?'版本已更新，请打开标准入口。':'网络中断，已保留加载进度。';
+      progress.textContent='已载入 '+Math.floor(available*100/total)+'%';
+      again.hidden=['crypto','version'].includes(e.message);
+    }
+  }
+  again.addEventListener('click',run);
+  run();
+})();
+</script></body></html>
