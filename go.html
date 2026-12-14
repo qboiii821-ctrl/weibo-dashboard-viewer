@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta name="color-scheme" content="dark">
 <title>微博运营看板 · 理想汽车</title>
-<style>html,body{margin:0;background:#101512}body{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}*{box-sizing:border-box}
+<style>html,body{margin:0;background:#000}body{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}*{box-sizing:border-box}
 :root{color-scheme:dark;--paper:#fffdf6;--ink:#121e1d}
 body{min-width:280px;background-color:#101717;color:var(--paper);-webkit-font-smoothing:antialiased}
 button,input{font:inherit;appearance:none;color:inherit;background:none;border:0;border-radius:0;padding:0;outline:none}
@@ -145,26 +145,26 @@ h1{font-size:4vw;margin-bottom:15px}
 @media(max-width:850px) and (min-height:681px){
 .li-plate{width:min(max(190vw,calc(var(--scene-height) * 1.91)),127svh)}
 }
+ .li-cinema{position:absolute;inset:0;z-index:5;overflow:hidden;background:#000;touch-action:manipulation}
+ .li-cinema canvas{position:absolute;pointer-events:none}
+ .li-stage.opening :is(.li-access,.li-scene-info,.li-brand){opacity:0}
+ .li-stage.enter .li-cinema{display:none}
 @media(prefers-reduced-motion:no-preference){
- .li-stage:not(.enter) .li-land{animation:land-in 1.78s cubic-bezier(.16,.71,.21,1) both}
- .li-stage:not(.enter) .li-light g{animation:across .98s cubic-bezier(.32,.08,.14,1) .14s backwards;transform-box:view-box}
- .li-stage:not(.enter) .li-light ellipse{animation:glow-in 1.25s ease-out .23s backwards}
- .li-stage:not(.enter) h1{animation:ink-in .76s cubic-bezier(.23,.77,.24,1) .12s backwards}
- .li-stage:not(.enter) .li-input:before{animation:ink-line .81s cubic-bezier(.23,.77,.24,1) .18s backwards;transform-origin:left}
- .li-stage:not(.enter) .li-input:not(:focus-within) input:placeholder-shown{animation:glow-in .56s ease-out backwards}
- .li-stage:not(.enter) .li-scene-info{animation:glow-in .7s ease-out .44s backwards}
- .li-stage:not(.enter) .li-brand{animation:glow-in .57s ease-out backwards}
- @keyframes land-in{from{scale:1.04;opacity:.72}to{scale:1;opacity:1}}
- @keyframes across{0%{clip-path:inset(0 50%);opacity:.2}70%{opacity:1;clip-path:inset(0 32%)}100%{clip-path:inset(0 23%);opacity:1}}
+ .li-stage.arrived:not(.enter) h1{animation:ink-in .58s cubic-bezier(.23,.77,.24,1) backwards}
+ .li-stage.arrived:not(.enter) .li-input:before{animation:ink-line .64s cubic-bezier(.23,.77,.24,1) .08s backwards;transform-origin:left}
+ .li-stage.arrived:not(.enter) .li-input{animation:glow-in .39s ease-out .08s backwards}
+ .li-stage.arrived:not(.enter) .li-scene-info{animation:glow-in .53s ease-out .1s backwards}
+ .li-stage.arrived:not(.enter) .li-brand{animation:glow-in .44s ease-out backwards}
  @keyframes glow-in{from{opacity:0}to{opacity:1}}
  @keyframes ink-in{from{translate:0 11px;opacity:0;clip-path:inset(-10% 0 42%)}to{translate:0;opacity:1;clip-path:inset(-10%)}}
  @keyframes ink-line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }
-@media(prefers-reduced-motion:reduce){.li-stage .entry-progress.ready{display:none}}
+@media(prefers-reduced-motion:reduce){.li-cinema,.li-stage .entry-progress.ready{display:none}}
 </style>
 </head>
 <body>
-<main id="cover" class="li-stage">
+<main id="cover" class="li-stage opening">
+  <div class="li-cinema" aria-hidden="true"><canvas></canvas></div>
   <div class="li-frame"></div>
   <section class="li-access">
     <div class="entry-type">
@@ -174,7 +174,7 @@ h1{font-size:4vw;margin-bottom:15px}
         <button type="submit" aria-label="进入看板" title="进入看板"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h18m-7-7 7 7-7 7"/></svg></button></div>
         <p class="status" id="access-status" aria-live="polite"></p>
       </form>
-      <div class="entry-progress"><div class="track"><div id="fill"></div></div><footer><p id="progress" role="status">正在读取加密看板…</p><a id="direct" href="./?view=overview&amp;v=835d2d523965">标准入口</a></footer><button id="retry" hidden>继续加载</button></div>
+      <div class="entry-progress"><div class="track"><div id="fill"></div></div><footer><p id="progress" role="status">正在读取加密看板…</p><a id="direct" href="./?view=overview&amp;v=86be7c591c75">标准入口</a></footer><button id="retry" hidden>继续加载</button></div>
     </div>
   </section>
 </main>
@@ -295,9 +295,126 @@ h1{font-size:4vw;margin-bottom:15px}
   }
   mount(document.getElementById("cover"));
 })();
+
+/* The canvas only draws the animated strip. The real lamp takes over
+ * at identical viewBox coordinates before the panorama and text appear. */
+(()=>{
+  const root=document.getElementById('cover');
+  const cover=root.querySelector('.li-cinema'),canvas=cover.querySelector('canvas');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let frame=0,done=false,start,geo,ctx;
+  function reveal(){
+    root.classList.remove('opening');
+    root.classList.add('arrived');
+  }
+  function finish(instant=true){
+    if(done)return;
+    done=true;cancelAnimationFrame(frame);
+    cover.remove();root.classList.remove('opening');
+    if(instant)root.classList.remove('arrived');
+    window.removeEventListener('resize',measure);
+    document.removeEventListener('keydown',skip,true);
+    root.removeEventListener('focusin',skip,true);
+    root.removeEventListener('submit',skip,true);
+    canvas.width=canvas.height=1;
+  }
+  function skip(){finish();}
+  function measure(){
+    const scene=cover.getBoundingClientRect(),photo=root.querySelector('.li-plate').getBoundingClientRect();
+    const cx=scene.width*.5,cy=Math.min(innerHeight,scene.height)*.5;
+    const sx=photo.width/1950,sy=photo.height/1097;
+    const tx=photo.left-scene.left+975*sx,ty=photo.top-scene.top+522.25*sy;
+    const half=Math.min(scene.width*(scene.width<=850 ? .34 : .24),innerHeight*.44,520);
+    const padding=120;
+    const left=Math.floor(Math.min(cx-half,tx-326*sx)-padding);
+    const top=Math.floor(Math.min(cy,ty-27*sy)-padding);
+    const width=Math.ceil(Math.max(cx+half,tx+326*sx)-left+padding);
+    const height=Math.ceil(Math.max(cy,ty+10*sy)-top+padding);
+    const ratio=Math.min(2,window.devicePixelRatio||1);
+    Object.assign(canvas.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
+    canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+    geo={cx,cy,sx,sy,tx,ty,half,ratio,left,top,width,height};
+  }
+  const clamp=n=>Math.min(1,Math.max(0,n));
+  const ease=t=>t*t*t*(10+t*(6*t-15));
+  const mix=(a,b,t)=>a+(b-a)*t;
+  function paint(time){
+    const {cx,cy,tx,ty,sx,sy,half,left,top,width,height,ratio}=geo;
+    const extend=clamp((time-135)/670);
+    const move=ease(clamp((time-940)/850));
+    const bend=ease(clamp((time-1030)/760));
+    const dissolve=ease(clamp((time-1800)/620));
+    const x=mix(cx,tx,move),y=mix(cy,ty,move);
+    const scale=mix(half/326,sx,move),lift=sy*bend;
+    const halfSpan=326*scale,lit=halfSpan*extend;
+    const weight=mix(Math.min(4.6,Math.max(2.1,half*.013)),6.7*sy,bend);
+    const color=root.style.getPropertyValue('--beam')||'#ffac54';
+    const c=ctx;
+    c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,width,height);
+    c.translate(x-left,y-top);
+    if(extend>0){
+      const shape=new Path2D();
+      // Wing segments separate only as the lamp assumes its actual curvature.
+      const gap=ease(clamp((bend-.32)/.68));
+      if(!bend){
+        shape.moveTo(-lit,0);shape.lineTo(lit,0);
+      }else{
+        shape.moveTo(-326*scale,-26.25*lift);shape.lineTo((-305-12*gap)*scale,(-20.25-3*gap)*lift);
+        shape.moveTo(-305*scale,-20.25*lift);
+        shape.bezierCurveTo(-162*scale,6.75*lift,162*scale,6.75*lift,305*scale,-20.25*lift);
+        shape.moveTo((305+12*gap)*scale,(-20.25-3*gap)*lift);shape.lineTo(326*scale,-26.25*lift);
+      }
+      c.save();
+      c.lineCap='round';c.lineJoin='round';
+      c.strokeStyle=color;c.shadowColor=color;
+      const shine=clamp(extend*6);
+      c.lineWidth=weight*1.65;c.shadowBlur=weight*8*ratio;c.globalAlpha=.52*shine;c.stroke(shape);
+      c.lineWidth=weight;c.shadowBlur=weight*2.35*ratio;c.globalAlpha=shine;c.stroke(shape);
+      c.shadowBlur=0;c.lineWidth=Math.max(1,weight*.49);
+      c.strokeStyle='#fffcf4';c.globalAlpha=(.96-.55*bend)*shine;c.stroke(shape);
+      c.restore();
+      const head=clamp(extend*12)*clamp((880-time)/130);
+      if(head>0){
+        c.globalCompositeOperation='lighter';
+        for(const tip of [-lit,lit]){
+          c.save();c.translate(tip,0);c.scale(1,.52);
+          const glow=c.createRadialGradient(0,0,0,0,0,Math.min(half*.26,60));
+          glow.addColorStop(0,'#fff8dd');glow.addColorStop(.07,color+'da');glow.addColorStop(.35,color+'40');glow.addColorStop(1,color+'00');
+          c.globalAlpha=head*.85;c.fillStyle=glow;c.fillRect(-65,-65,130,130);c.restore();
+        }
+        c.globalCompositeOperation='source-over';c.globalAlpha=1;
+      }
+    }
+    if(time>=1800){
+      cover.style.opacity=String(1-dissolve);
+      if(time>=2010&&root.classList.contains('opening'))reveal();
+    }
+  }
+  function tick(now){
+    if(done)return;
+    if(!root.isConnected||root.classList.contains('enter')||reduced.matches){finish();return;}
+    if(start===undefined)start=now;
+    const elapsed=now-start;
+    try{paint(elapsed);}catch{finish();return;}
+    if(elapsed>=2420){finish(false);return;}
+    frame=requestAnimationFrame(tick);
+  }
+  try{
+    if(reduced.matches||location.hash.includes('k=')){finish();return;}
+    ctx=canvas.getContext('2d');
+    if(!ctx){finish();return;}
+    measure();
+    window.addEventListener('resize',measure,{passive:true});
+    cover.addEventListener('pointerdown',skip,{once:true});
+    document.addEventListener('keydown',skip,true);
+    root.addEventListener('focusin',skip,true);
+    root.addEventListener('submit',skip,true);
+    frame=requestAnimationFrame(tick);
+  }catch{finish();}
+})();
 </script><script>(()=>{
   'use strict';
-  const sha='835d2d5239658171388a7863ea283eca2e3161ef52ba65ce5b8c8201f45e5bf8', total=1572465, piece=32768, count=Math.ceil(total/piece);
+  const sha='86be7c591c753f84146fd347864da39c3d87b047a1337144c4404b4a66f3d912', total=1577740, piece=32768, count=Math.ceil(total/piece);
   const el=id=>document.getElementById(id);
   const url=el('direct').href;
   const view=new URLSearchParams(location.search).get('view');
