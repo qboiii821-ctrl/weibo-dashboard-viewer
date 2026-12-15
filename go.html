@@ -174,7 +174,7 @@ h1{font-size:4vw;margin-bottom:15px}
         <button type="submit" aria-label="进入看板" title="进入看板"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h18m-7-7 7 7-7 7"/></svg></button></div>
         <p class="status" id="access-status" aria-live="polite"></p>
       </form>
-      <div class="entry-progress"><div class="track"><div id="fill"></div></div><footer><p id="progress" role="status">正在读取加密看板…</p><a id="direct" href="./?view=overview&amp;v=355f912ccc3b">标准入口</a></footer><button id="retry" hidden>继续加载</button></div>
+      <div class="entry-progress"><div class="track"><div id="fill"></div></div><footer><p id="progress" role="status">正在读取加密看板…</p><a id="direct" href="./?view=overview&amp;v=c5e73da5a021">标准入口</a></footer><button id="retry" hidden>继续加载</button></div>
     </div>
   </section>
 </main>
@@ -414,11 +414,11 @@ h1{font-size:4vw;margin-bottom:15px}
 })();
 </script><script>(()=>{
   'use strict';
-  const sha='355f912ccc3b9a3aa361712fd4c931be55912cc19a34d2f1dceea58bba1ccf48', total=1661832, piece=32768, count=Math.ceil(total/piece);
+  const sha='c5e73da5a0213e933c910c5324de12f810a05ba9f93435abb252434a571279da', total=2388876, piece=32768, count=Math.ceil(total/piece);
   const el=id=>document.getElementById(id);
   const url=el('direct').href;
   const view=new URLSearchParams(location.search).get('view');
-  if(['overview','insights','projects','topics','charts','excel'].includes(view)){
+  if(['overview','insights','projects','topics','charts','excel','key-projects'].includes(view)){
     const u=new URL(url);u.searchParams.set('view',view);el('direct').href=u.href;
   }
   const input=el('entry-code'),form=input.form,submit=form.querySelector('button'),progress=el('progress'),bar=el('fill'),again=el('retry'),status=el('access-status');
